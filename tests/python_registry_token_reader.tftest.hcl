@@ -1,4 +1,5 @@
 mock_provider "google" {}
+mock_provider "google-beta" {}
 
 variables {
   github_repository_owner                 = "example-owner"
