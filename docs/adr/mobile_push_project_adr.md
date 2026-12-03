@@ -71,6 +71,14 @@ and a real FCM send/receipt. Provider acceptance does not prove phone receipt or
 report reading. Force-stop, disabled notifications and Android Private Space
 remain platform limits; the in-app history remains the source of reports.
 
+The cost coverage guard treats Firebase project/app registration and additive
+repository IAM membership as known no-monthly-charge administrative resources.
+The latter was already present before this change. Other unsupported resource
+types still fail the guard. Infracost's HCL approximation includes unsupported
+Firebase registration nodes even when conditional configuration is disabled;
+the full Terraform plan remains authoritative for the resource scope. Both the
+public zero-usage fixture and nonzero usage fixture must pass the same guard.
+
 ## Official sources
 
 - [Firebase Terraform setup](https://firebase.google.com/docs/projects/terraform/get-started)
