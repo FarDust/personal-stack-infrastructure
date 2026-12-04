@@ -2,6 +2,10 @@
 
 This repository manages infrastructure with Terraform Cloud. Read this file before using Terraform, CI tooling, cost-estimation tools, or the official HashiCorp Terraform MCP server.
 
+Use [docs/README.md](docs/README.md) for the topic index and ADRs. `VERSION` is the
+repository release version; keep signed immutable release tags and the changelog
+separate from infrastructure apply and consumer acceptance receipts.
+
 ## Terraform Cloud Workflow
 
 - Treat Terraform Cloud as the source of truth for infrastructure plans and applies.

@@ -1,4 +1,8 @@
 mock_provider "google" {}
+mock_provider "google-beta" {}
+mock_provider "google" {
+  alias = "bootstrap"
+}
 
 override_resource {
   override_during = plan

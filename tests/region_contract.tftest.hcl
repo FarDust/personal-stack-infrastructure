@@ -1,4 +1,8 @@
 mock_provider "google" {}
+mock_provider "google-beta" {}
+mock_provider "google" {
+  alias = "bootstrap"
+}
 
 variables {
   github_repository_owner = "example-owner"
@@ -42,6 +46,10 @@ variables {
 
 run "accept_valid_region" {
   command = plan
+  assert {
+    condition     = length(module.mobile_push) == 0 && output.mobile_push_android_app_id == null
+    error_message = "The root composition must provision no notification project by default."
+  }
   assert {
     condition     = nonsensitive(output.dvc_base_url) == "gs://example-private-artifacts/dvc"
     error_message = "The root module must expose the shared DVC namespace."
