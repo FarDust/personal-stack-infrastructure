@@ -1,5 +1,8 @@
 mock_provider "google" {}
 mock_provider "google-beta" {}
+mock_provider "google" {
+  alias = "bootstrap"
+}
 
 variables {
   github_repository_owner = "example-owner"

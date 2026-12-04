@@ -1,10 +1,11 @@
 # This isolated project has no billing association or paid product resources.
 # Read docs/adr/mobile_push_project_adr.md in the root for the custody boundary.
 resource "google_project" "push" {
-  provider        = google-beta
-  project_id      = var.project_id
-  name            = var.project_name
-  deletion_policy = "PREVENT"
+  provider            = google
+  project_id          = var.project_id
+  name                = var.project_name
+  auto_create_network = false
+  deletion_policy     = "PREVENT"
 
   lifecycle {
     prevent_destroy = true
@@ -12,9 +13,16 @@ resource "google_project" "push" {
 }
 
 resource "google_project_service" "firebase_management" {
-  provider           = google-beta
+  provider           = google
   project            = google_project.push.project_id
   service            = "firebase.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project_service" "service_usage" {
+  provider           = google
+  project            = google_project.push.project_id
+  service            = "serviceusage.googleapis.com"
   disable_on_destroy = false
 }
 
@@ -22,7 +30,7 @@ resource "google_firebase_project" "push" {
   provider = google-beta
   project  = google_project.push.project_id
 
-  depends_on = [google_project_service.firebase_management]
+  depends_on = [google_project_service.firebase_management, google_project_service.service_usage]
 
   lifecycle {
     prevent_destroy = true

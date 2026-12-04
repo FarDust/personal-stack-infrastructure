@@ -36,6 +36,11 @@ module "mobile_push" {
   count  = nonsensitive(var.mobile_push == null ? 0 : 1)
   source = "./configs/mobile-push"
 
+  providers = {
+    google      = google.bootstrap
+    google-beta = google-beta
+  }
+
   project_id       = var.mobile_push.project_id
   project_name     = var.mobile_push.project_name
   android_package  = var.mobile_push.android_package

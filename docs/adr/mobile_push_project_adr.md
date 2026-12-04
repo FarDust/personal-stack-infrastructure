@@ -63,13 +63,51 @@ separate explicit action rather than an automatic rollback.
 
 ## Verification
 
+Greenfield project and initial API creation use the stable Google provider,
+passed from a dedicated root `google.bootstrap` configuration with
+`user_project_override = false`. Both `google_project` and
+`google_project_service` are supported by that provider. Firebase registration
+and Android app resources retain the beta provider with project-scoped quota
+checks. This preserves the actual credential source and narrow project scope
+without requiring an alias inside the child module or declaring the same
+provider source under duplicate local names. The module receives explicit
+`google` and `google-beta` mappings; the existing Firebase management API address
+is retained. Service Usage is enabled through the bootstrap provider, and Firebase
+registration waits for both management and Service Usage APIs. This ordering is
+not proof that the caller can provision a new unbilled project. Recheck the full
+plan and initial API permissions without adding billing or broad privileges.
+
+Set `auto_create_network = false` explicitly on the new project. This asks the
+provider to remove its default network; it does not prove the network never
+exists during creation. Prefer an already-enforced inherited
+`constraints/compute.skipDefaultNetworkCreation` policy when the approved project
+parent supports it. Before apply, verify the intended project parent, effective
+policy and the provider's required Compute permissions/API behavior. This module
+does not change an organization policy or enable Compute merely to satisfy an
+unchecked assumption. If zero transient default-network creation is required,
+absence of inherited prevention is an explicit deployment blocker. After apply,
+verify no default network or its default firewall rules remain. Keep this
+readback distinct from Terraform accepting the requested boolean.
+
 Run formatting, provider validation and `tests/mobile_push.tftest.hcl`; tests
-check no billing account, API allowlist, exact message-only grants, wildcard
+check no retained default network, no billing account, API allowlist, exact message-only grants, wildcard
 rejection and public-principal denial. An applied project additionally requires
 readback of billing disabled, enabled API allowlist, exact app package, IAM role
 and a real FCM send/receipt. Provider acceptance does not prove phone receipt or
 report reading. Force-stop, disabled notifications and Android Private Space
 remain platform limits; the in-app history remains the source of reports.
+
+The earlier bootstrap candidate required an alias inside the child module;
+Terraform 1.16.3 ran its mock tests but standalone test validation failed with
+[issue 28490](https://github.com/hashicorp/terraform/issues/28490). That candidate
+is superseded by the stable/bootstrap provider split above. Keep the existing
+plain `terraform validate` CI gate and run the complete `terraform test` suite
+with unavailable ADC to verify that every provider path is mocked. Duplicate
+requirements for one provider source under different local names are also
+excluded: Terraform reports them as warnings. Root-consuming tests mock the
+root bootstrap alias explicitly, while direct-module tests map the two default
+provider configurations. No fixture duplicates production validation rules,
+no assertions are removed, and no validation flags or CI gate are weakened.
 
 The cost coverage guard treats Firebase project/app registration and additive
 repository IAM membership as known no-monthly-charge administrative resources.
@@ -85,3 +123,4 @@ public zero-usage fixture and nonzero usage fixture must pass the same guard.
 - [Firebase pricing plans](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans)
 - [Firebase project resource](https://registry.terraform.io/providers/hashicorp/google-beta/latest/docs/resources/firebase_project)
 - [FCM permission](https://firebase.google.com/docs/projects/iam/permissions)
+- [Project default-network lifecycle](https://registry.terraform.io/providers/hashicorp/google/7.46.1/docs/resources/google_project)
