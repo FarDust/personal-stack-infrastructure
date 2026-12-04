@@ -4,11 +4,9 @@ Status: proposed; source and mocked checks are separate from an applied project.
 
 ## Context
 
-A private Android reporting application must receive a notification after a real
-report publication while its UI is closed. A local alarm or a foreground refresh
-does not establish delivery of a newly published report. Financial figures stay
-in the authenticated private API; notification content is generic with an opaque
-report ID.
+An Android application needs a notification channel that can reach the device
+while its UI is closed. The infrastructure provisions the channel and leaves
+message content and application data access to its consumer.
 
 Firebase cannot be detached once added to an existing Google project. Attach it
 only to a dedicated project rather than changing the shared infrastructure
@@ -34,21 +32,18 @@ public application configuration, not server authentication. Keep its output
 sensitive because it contains private deployment identifiers; decode directly
 into the ignored Android build input rather than printing it or committing it.
 
-The initial dispatcher may use the operator's existing approved ADC on the
-existing report-generation host. This grants no runtime credential to the APK.
-It does not authorize moving a shared credential into an application container.
-The dormant workload-federation realm retains its separate production gates.
+Senders use the approved runtime identity assigned to them. The application
+registration output configures the client and carries no sender credential.
 
 ## Alternatives
 
 - Attach Firebase to the shared project: rejected because attachment cannot be
   removed and would couple notification lifecycle to unrelated infrastructure.
-- A local periodic alarm: rejected as proof of a new report; it can only remind.
+- A local periodic alarm cannot verify delivery from a server.
 - A new service-account key: rejected; approved ADC or a separately approved
   managed identity owns server authentication.
-- Firebase App Distribution: not used; APK hosting follows the private
-  application's existing distribution policy independently of notification
-  transport.
+- Firebase App Distribution addresses packaging and distribution. This module
+  provisions message delivery.
 
 ## Consequences and rollback
 
@@ -93,9 +88,9 @@ Run formatting, provider validation and `tests/mobile_push.tftest.hcl`; tests
 check no retained default network, no billing account, API allowlist, exact message-only grants, wildcard
 rejection and public-principal denial. An applied project additionally requires
 readback of billing disabled, enabled API allowlist, exact app package, IAM role
-and a real FCM send/receipt. Provider acceptance does not prove phone receipt or
-report reading. Force-stop, disabled notifications and Android Private Space
-remain platform limits; the in-app history remains the source of reports.
+and a real FCM send and device receipt. Verify delivery independently of
+provider acceptance. Account for force-stop, disabled notifications and
+Android Private Space in the device test.
 
 The earlier bootstrap candidate required an alias inside the child module;
 Terraform 1.16.3 ran its mock tests but standalone test validation failed with
