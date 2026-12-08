@@ -14,20 +14,21 @@ variable "artifact_bucket_name" {
 
 variable "workspace_backup_folder_paths" {
   type        = map(string)
-  description = "Sensitive aliases mapped to one or more distinct managed workspace backup folder paths."
+  description = "Sensitive aliases mapped to one to twenty distinct managed workspace backup folder paths."
   default     = {}
   sensitive   = true
   nullable    = false
 
   validation {
     condition = length(var.workspace_backup_folder_paths) == 0 || (
+      length(var.workspace_backup_folder_paths) <= 20 &&
       length(toset(values(var.workspace_backup_folder_paths))) == length(var.workspace_backup_folder_paths) &&
       alltrue([
         for path in values(var.workspace_backup_folder_paths) :
         can(regex("^backups/workspaces/[a-z0-9][a-z0-9-]*/$", path))
       ])
     )
-    error_message = "Configure one or more distinct lowercase workspace backup paths under backups/workspaces/, each with a trailing slash."
+    error_message = "Configure one to twenty distinct lowercase workspace backup paths under backups/workspaces/, each with a trailing slash."
   }
 }
 
