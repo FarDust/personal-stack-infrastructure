@@ -103,3 +103,16 @@ run "root_rejects_more_workspace_backup_paths_than_conditional_binding_limit" {
 
   expect_failures = [var.workspace_backup_folder_paths]
 }
+
+run "root_accepts_workspace_backup_paths_up_to_conditional_binding_limit" {
+  command = plan
+
+  variables {
+    workspace_backup_folder_paths = { for index in range(20) : "folder_${index}" => "backups/workspaces/example-${index}/" }
+  }
+
+  assert {
+    condition     = length(nonsensitive(output.workspace_backup_managed_folder_paths)) == 20
+    error_message = "The root module must accept twenty workspace backup folders."
+  }
+}
