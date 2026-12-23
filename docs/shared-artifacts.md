@@ -50,7 +50,7 @@ one member per repository, owner-condition sensitivity, and account naming.
 
 ### Image publishers (GitHub Actions to the private registry)
 
-A GitHub repository that builds images for `cluster-internal-images` gets its own
+A GitHub repository that builds images for the private image repository gets its own
 federated user, so it never shares the project-wide `secrets` account. Configure
 that account in the non-secret `federated_github_users` Terraform Cloud variable
 with one exact `owner/repository`, then reference its key from the
@@ -77,7 +77,7 @@ alternatives.
 Grant push access only through the additive `cluster_artifact_registry_writers`
 Terraform Cloud variable, as `serviceAccount:<federated account email>`; this
 yields one repository-level `roles/artifactregistry.writer` member on
-`cluster-internal-images` and nothing at project or organization level. Leave
+the private image repository and nothing at project or organization level. Leave
 `cluster_artifact_registry_readers` alone: pulling is a separate identity and a
 separate change. The account email does not exist until the federated user is
 applied, so deliver this in two reviewed applies: first the federated user, then
@@ -169,10 +169,10 @@ existing federation accounts are not implicitly authorized for storage,
 and these CI workflows do not upload DVC data. Verify each consuming identity's
 access after provisioning; IAM configuration is not a credential-distribution mechanism.
 
-No automatic object expiration is introduced. Stored bytes include live objects,
+The only automatic expiration is the prefix-scoped deletion of noncurrent versions under the Loki folder described in [the Loki ADR](adr/loki_gcs_prefix_identity_adr.md); live objects and other prefixes never expire. Stored bytes include live objects,
 noncurrent versions, and soft-deleted objects; the local artifact quota is not a
 remote-storage quota. Review retained bytes before uploads and agree a retention
-policy before adding lifecycle deletion.
+policy before adding further lifecycle deletion.
 
 ## Projected monthly cost
 
@@ -271,3 +271,35 @@ verification; retain the root module label when preserving its state addresses.
 Normal Terraform output redacts the owner and bucket inputs. Raw plan JSON and
 state still contain sensitive values; never publish them as CI artifacts or PR
 comments. The Infracost workflow publishes estimates, not Terraform plan JSON.
+
+## Private Python package index
+
+The private Python repository (Artifact Registry, format PYTHON; location and repository ID come from sensitive workspace variables, with no defaults) is created by the
+bootstrap root and read by the main root through a second instance of `configs/artifact-registry`.
+Terraform Cloud variables `python_artifact_registry_writers` and `python_artifact_registry_readers`
+map non-secret aliases to explicit user, group or service-account principals; public principals are
+rejected. The sensitive output `python_artifact_registry_repository_url` is the pip/uv simple-index
+URL. Consumers authenticate with short-lived OAuth tokens (ADC, workload identity or the Keycloak
+workload federation) and no new static keys are created for this repository.
+
+### Cluster readers
+
+Cluster nodes and the cluster CI read the repository through an additive `roles/artifactregistry.reader`
+member at the repository only. The member is an alias in the sensitive `python_artifact_registry_readers`
+variable, whose value is the existing cluster storage service account; its credential is an existing
+credential managed outside this repository, which neither creates nor distributes a key for it.
+The consumer exchanges that credential for a short-lived access token at run time and passes it to pip or
+uv through the environment, never through arguments, files or logs. This grant does not allow publishing or deleting.
+The module input `cluster_artifact_registry_readers` receives the root variable `python_artifact_registry_readers`.
+Moving the cluster to Keycloak workload federation replaces that principal by changing the variable
+value, not this configuration.
+
+### Token readers for workloads outside GCP and GitHub
+
+`python_registry_token_readers` (sensitive, empty by default) maps neutral aliases to a dedicated
+reader account ID and aliased minter principals. Each alias gets one keyless service account with
+`roles/artifactregistry.reader` on the Python repository only, and each minter gets
+`roles/iam.serviceAccountTokenCreator` on that account only. The cluster trust-agent holds the
+minter credential and issues 600 second access tokens for the reader to CI workers, so jobs never
+receive the long-lived credential. The sensitive output `python_registry_token_reader_emails` gives
+the impersonation target. See [the ADR](adr/python_registry_token_reader_adr.md).

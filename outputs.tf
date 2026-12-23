@@ -28,6 +28,12 @@ output "cluster_artifact_registry_repository_url" {
   sensitive   = true
 }
 
+output "python_artifact_registry_repository_url" {
+  description = "Private Python simple-index URL (Artifact Registry) for internal packages; authenticate with an OAuth token, never a static key."
+  value       = "https://${var.python_artifact_registry_location}-python.pkg.dev/${var.project_id}/${var.python_artifact_registry_repository_id}/simple/"
+  sensitive   = true
+}
+
 data "google_iam_workload_identity_pool_provider" "github" {
   project                            = var.project_id
   workload_identity_pool_id          = "github-${var.identity_pool_id}"
@@ -69,5 +75,40 @@ output "github_image_publisher_workload_identity_provider" {
 output "federated_github_service_accounts" {
   description = "Federated service-account emails keyed by federated user alias, for the workflow `service_account` input. Record them privately."
   value       = { for alias, user in module.github-identity-federation.federated-github-users : alias => user.federated-user.email }
+  sensitive   = true
+}
+
+output "loki_storage_service_account" {
+  description = "The service-account principal that stores Loki data under its managed folder."
+  value       = module.loki_storage.service_account_email
+  sensitive   = true
+}
+
+output "loki_storage_managed_folder_path" {
+  description = "The managed folder that scopes the Loki identity."
+  value       = module.loki_storage.managed_folder_path
+  sensitive   = true
+}
+output "wallet_signer_service_account_email" {
+  description = "Dedicated Wallet issuer Developer identity; no private key is created."
+  value       = module.wallet_signing.signer_service_account_email
+  sensitive   = true
+}
+
+output "asset_connector_bucket_name" {
+  description = "The private asset bucket behind the tailnet connector."
+  value       = module.asset_connector.bucket_name
+  sensitive   = true
+}
+
+output "asset_connector_service_account" {
+  description = "The connector VM identity (object read on the asset bucket only)."
+  value       = module.asset_connector.service_account_email
+  sensitive   = true
+}
+
+output "asset_connector_service_account_unique_id" {
+  description = "Subject claim of the tailnet federated identity (the connector VM identity)."
+  value       = module.asset_connector.service_account_unique_id
   sensitive   = true
 }
