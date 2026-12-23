@@ -10,6 +10,8 @@ This repository's releases follow Semantic Versioning once tagged.
 - Additive message-creation-only sender permissions, protected resource lifecycle and regression tests for billing, package and principal boundaries.
 - First-party beta provider lock for Firebase resources and GitGuardian plus always-on system Gitleaks pre-commit scanning.
 - Explicit repository version manifest. Source release, reviewed infrastructure plan and live application acceptance remain separate receipts.
+- The new project enables the IAM API before its custom sender role, and an empty Android display name is rejected.
+
 ## [Unreleased]
 
 ### Added

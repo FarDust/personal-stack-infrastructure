@@ -32,6 +32,10 @@ variable "app_display_name" {
   description = "Private Android registration display name."
   type        = string
   sensitive   = true
+  validation {
+    condition     = length(trimspace(var.app_display_name)) > 0
+    error_message = "Provide a non-empty Android registration display name."
+  }
 }
 
 variable "senders" {

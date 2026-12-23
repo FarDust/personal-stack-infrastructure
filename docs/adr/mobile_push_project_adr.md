@@ -68,7 +68,9 @@ without requiring an alias inside the child module or declaring the same
 provider source under duplicate local names. The module receives explicit
 `google` and `google-beta` mappings; the existing Firebase management API address
 is retained. Service Usage is enabled through the bootstrap provider, and Firebase
-registration waits for both management and Service Usage APIs. This ordering is
+registration waits for both management and Service Usage APIs. The IAM API is
+enabled the same way, after Service Usage, and the custom sender role waits for
+it, because the role is created inside the new project. This ordering is
 not proof that the caller can provision a new unbilled project. Recheck the full
 plan and initial API permissions without adding billing or broad privileges.
 

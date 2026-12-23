@@ -41,6 +41,10 @@ run "unbilled_project_with_message_only_sender" {
     condition     = google_project_service.service_usage.service == "serviceusage.googleapis.com" && length(google_project_service.runtime) == 3 && google_project_service.firebase_management.service == "firebase.googleapis.com" && !contains(keys(google_project_service.runtime), "firestore.googleapis.com")
     error_message = "Enable only messaging/installation APIs; no database, hosting, analytics or functions."
   }
+  assert {
+    condition     = google_project_service.iam.service == "iam.googleapis.com" && google_project_service.iam.project == "example-push-project" && google_project_service.iam.disable_on_destroy == false
+    error_message = "The new project needs its IAM API before the custom sender role is created."
+  }
 }
 
 run "reject_public_sender" {
@@ -86,4 +90,19 @@ run "reject_overlong_project_display_name" {
     project_name = "This display name is longer than thirty characters"
   }
   expect_failures = [var.project_name]
+}
+
+run "reject_empty_app_display_name" {
+  command = plan
+  module {
+    source = "./configs/mobile-push"
+  }
+  providers = {
+    google      = google
+    google-beta = google-beta
+  }
+  variables {
+    app_display_name = " "
+  }
+  expect_failures = [var.app_display_name]
 }

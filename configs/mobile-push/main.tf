@@ -26,6 +26,16 @@ resource "google_project_service" "service_usage" {
   disable_on_destroy = false
 }
 
+# The custom sender role is a resource of this project, so its IAM API must be on first.
+resource "google_project_service" "iam" {
+  provider           = google
+  project            = google_project.push.project_id
+  service            = "iam.googleapis.com"
+  disable_on_destroy = false
+
+  depends_on = [google_project_service.service_usage]
+}
+
 resource "google_firebase_project" "push" {
   provider = google-beta
   project  = google_project.push.project_id
@@ -80,6 +90,8 @@ resource "google_project_iam_custom_role" "sender" {
   title       = "Mobile Push Sender"
   description = "Sends opaque notifications without administering Firebase or other projects."
   permissions = ["cloudmessaging.messages.create"]
+
+  depends_on = [google_project_service.iam]
 }
 
 resource "google_project_iam_member" "sender" {
