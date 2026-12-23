@@ -68,21 +68,21 @@ variable "artifact_bucket_writers" {
 
 variable "workspace_backup_folder_paths" {
   type        = map(string)
-  description = "Sensitive aliases mapped to the two private workspace backup folder paths, supplied by Terraform Cloud."
+  description = "Sensitive aliases mapped to one to twenty distinct private workspace backup folder paths, supplied by Terraform Cloud."
   default     = {}
   sensitive   = true
   nullable    = false
 
   validation {
     condition = length(var.workspace_backup_folder_paths) == 0 || (
-      length(var.workspace_backup_folder_paths) == 2 &&
-      length(toset(values(var.workspace_backup_folder_paths))) == 2 &&
+      length(var.workspace_backup_folder_paths) <= 20 &&
+      length(toset(values(var.workspace_backup_folder_paths))) == length(var.workspace_backup_folder_paths) &&
       alltrue([
         for path in values(var.workspace_backup_folder_paths) :
         can(regex("^backups/workspaces/[a-z0-9][a-z0-9-]*/$", path))
       ])
     )
-    error_message = "Configure exactly two distinct lowercase workspace backup paths under backups/workspaces/, each with a trailing slash."
+    error_message = "Configure one to twenty distinct lowercase workspace backup paths under backups/workspaces/, each with a trailing slash."
   }
 }
 
