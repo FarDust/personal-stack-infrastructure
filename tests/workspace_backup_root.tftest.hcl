@@ -131,3 +131,43 @@ run "root_accepts_workspace_backup_paths_up_to_conditional_binding_limit" {
     error_message = "The root module must accept twenty workspace backup folders."
   }
 }
+
+run "root_creates_an_isolated_backup_writer" {
+  command = plan
+
+  variables {
+    isolated_backup_writers = {
+      host = { service_account_id = "example-host-writer", folder_path = "backups/workspaces/example-host/" }
+    }
+  }
+
+  assert {
+    condition     = keys(nonsensitive(output.isolated_backup_writer_service_accounts)) == ["host"] && !contains(nonsensitive(output.workspace_backup_managed_folder_paths), "backups/workspaces/example-host/")
+    error_message = "The root module must pass isolated writers through and keep their folders out of the shared writer's list."
+  }
+}
+
+run "root_rejects_an_isolated_writer_on_a_shared_folder" {
+  command = plan
+
+  variables {
+    isolated_backup_writers = {
+      host = { service_account_id = "example-host-writer", folder_path = "backups/workspaces/example-a/" }
+    }
+  }
+
+  expect_failures = [var.isolated_backup_writers]
+}
+
+run "root_rejects_an_isolated_writer_with_another_identity" {
+  command = plan
+
+  variables {
+    loki_service_account_id = "example-loki-writer"
+    isolated_backup_writers = {
+      host = { service_account_id = "example-loki-writer", folder_path = "backups/workspaces/example-host/" }
+    }
+  }
+
+  expect_failures = [var.isolated_backup_writers]
+}

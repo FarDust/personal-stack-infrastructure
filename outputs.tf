@@ -22,6 +22,12 @@ output "workspace_backup_managed_folder_paths" {
   sensitive   = true
 }
 
+output "isolated_backup_writer_service_accounts" {
+  description = "Isolated backup-writer principals keyed by alias."
+  value       = module.workspace_backup_storage.isolated_writer_service_account_emails
+  sensitive   = true
+}
+
 output "cluster_artifact_registry_repository_url" {
   description = "Private Docker registry URL for internal cluster images."
   value       = module.cluster_artifact_registry.cluster_artifact_registry_repository_url
