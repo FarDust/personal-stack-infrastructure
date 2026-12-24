@@ -6,6 +6,7 @@ This repository's releases follow Semantic Versioning once tagged.
 
 ### Added
 
+- `configs/github-image-publisher`: dedicated workload identity provider for one image-publishing repository, bound to its immutable ID, push event, workflow files and release refs. Requires the new `github_image_publisher` workspace input; the general-provider member stays until a reviewed second phase. ADR `docs/adr/image-publisher-federation.md`.
 - `isolated_backup_writers`: optional dedicated backup identities, each limited to one managed folder and its lock prefix (backward-compatible MINOR capability; default disabled). ADR `docs/adr/isolated_backup_writer_adr.md`.
 - `configs/workspace-backup-storage` accepts one to twenty distinct managed workspace backup folders instead of exactly two (twenty is the IAM limit on conditional bindings of one role to one principal); each folder gets the same folder-scoped reader/creator grants and lock-prefix delete binding (backward-compatible MINOR capability).
 - Impersonated Python registry token readers: keyless repository-scoped reader accounts that named service-account minters impersonate for short-lived tokens (backward-compatible MINOR capability; default disabled). ADR `docs/adr/python_registry_token_reader_adr.md`.

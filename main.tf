@@ -4,7 +4,7 @@ module "github-identity-federation" {
   source                   = "git::https://github.com/FarDust/terraform-infrastructure.git//modules/github-identity-federation?ref=132e099a43d302b472863e110f11338833503eb6"
   github_repository_owner  = var.github_repository_owner
   project-id               = var.project_id
-  federated-github-users   = var.federated_github_users
+  federated-github-users   = local.github_federated_users
   landing-identity-pool-id = var.identity_pool_id
   identity-provider-id     = var.identity_provider_id
 }
@@ -69,7 +69,7 @@ module "cluster_artifact_registry" {
   project_id                              = var.project_id
   cluster_artifact_registry_location      = var.cluster_artifact_registry_location
   cluster_artifact_registry_repository_id = var.cluster_artifact_registry_repository_id
-  cluster_artifact_registry_writers       = var.cluster_artifact_registry_writers
+  cluster_artifact_registry_writers       = local.cluster_artifact_registry_writers
   cluster_artifact_registry_readers       = var.cluster_artifact_registry_readers
 }
 

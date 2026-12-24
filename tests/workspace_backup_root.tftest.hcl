@@ -5,7 +5,22 @@ variables {
   project_id              = "example-project"
   identity_pool_id        = "example-pool"
   identity_provider_id    = "example-provider"
+  github_image_publisher = {
+    federated_user_key             = "publisher"
+    workload_identity_provider_id  = "example-publisher"
+    repository                     = "example-owner/example-publisher"
+    repository_id                  = "1412600981"
+    workflow_path                  = ".github/workflows/image.yml"
+    trusted_workflow_path          = ".github/workflows/publish-image.yml"
+    retain_general_provider_access = true
+  }
   federated_github_users = {
+    publisher = {
+      name                 = "example-publisher-fa"
+      display_name         = "Example Publisher"
+      description          = "publishes images to the private registry"
+      allowed-repositories = ["example-owner/example-publisher"]
+    }
     secrets = {
       name                 = "example"
       display_name         = "Example"
@@ -33,7 +48,7 @@ variables {
   python_artifact_registry_location       = "example-region1"
   python_artifact_registry_repository_id  = "example-python-repo"
   cluster_artifact_registry_writers = {
-    publisher = "serviceAccount:publisher@example-project.iam.gserviceaccount.com"
+    publisher = "serviceAccount:example-publisher-fa@example-project.iam.gserviceaccount.com"
   }
   cluster_artifact_registry_readers = {
     cluster = "serviceAccount:cluster@example-project.iam.gserviceaccount.com"

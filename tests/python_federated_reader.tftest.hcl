@@ -34,7 +34,22 @@ variables {
   asset_connector_rclone_version          = "v1.0.0"
   asset_connector_rclone_sha256           = "0000000000000000000000000000000000000000000000000000000000000000"
   asset_connector_tenants                 = { example-app = { writers = [] } }
+  github_image_publisher = {
+    federated_user_key             = "publisher"
+    workload_identity_provider_id  = "example-publisher"
+    repository                     = "example-owner/example-publisher"
+    repository_id                  = "1412600981"
+    workflow_path                  = ".github/workflows/image.yml"
+    trusted_workflow_path          = ".github/workflows/publish-image.yml"
+    retain_general_provider_access = true
+  }
   federated_github_users = {
+    publisher = {
+      name                 = "example-publisher-fa"
+      display_name         = "Example Publisher"
+      description          = "publishes images to the private registry"
+      allowed-repositories = ["example-owner/example-publisher"]
+    }
     secrets = {
       name                 = "secrets"
       display_name         = "Existing identity"
@@ -49,6 +64,9 @@ variables {
     }
   }
   python_artifact_registry_federated_readers = ["package_reader"]
+  cluster_artifact_registry_writers = {
+    publisher = "serviceAccount:example-publisher-fa@example-project.iam.gserviceaccount.com"
+  }
 }
 
 run "dedicated_reader_is_connected_without_writer_grant" {
@@ -105,7 +123,10 @@ run "reject_python_writer_under_different_alias" {
 run "reject_image_writer_under_different_alias" {
   command = plan
   variables {
-    cluster_artifact_registry_writers = { image_publisher = "serviceAccount:example-reader-fa@example-project.iam.gserviceaccount.com" }
+    cluster_artifact_registry_writers = {
+      publisher       = "serviceAccount:example-publisher-fa@example-project.iam.gserviceaccount.com"
+      image_publisher = "serviceAccount:example-reader-fa@example-project.iam.gserviceaccount.com"
+    }
   }
   expect_failures = [google_artifact_registry_repository_iam_member.python_federated_reader]
 }
@@ -167,6 +188,12 @@ run "reject_multiple_repositories" {
   command = plan
   variables {
     federated_github_users = {
+      publisher = {
+        name                 = "example-publisher-fa"
+        display_name         = "Example Publisher"
+        description          = "publishes images to the private registry"
+        allowed-repositories = ["example-owner/example-publisher"]
+      }
       secrets = {
         name                 = "secrets"
         display_name         = "Existing"
@@ -187,10 +214,13 @@ run "reject_multiple_repositories" {
 run "independent_operator_grants_remain_valid" {
   command = plan
   variables {
-    python_artifact_registry_writers  = { operator = "user:operator@example.com" }
-    python_artifact_registry_readers  = { operator = "user:operator@example.com" }
-    cluster_artifact_registry_writers = { publisher = "serviceAccount:other-publisher@example-project.iam.gserviceaccount.com" }
-    artifact_bucket_writers           = { uploader = "serviceAccount:other-uploader@example-project.iam.gserviceaccount.com" }
+    python_artifact_registry_writers = { operator = "user:operator@example.com" }
+    python_artifact_registry_readers = { operator = "user:operator@example.com" }
+    cluster_artifact_registry_writers = {
+      publisher = "serviceAccount:example-publisher-fa@example-project.iam.gserviceaccount.com"
+      other     = "serviceAccount:other-publisher@example-project.iam.gserviceaccount.com"
+    }
+    artifact_bucket_writers = { uploader = "serviceAccount:other-uploader@example-project.iam.gserviceaccount.com" }
   }
   assert {
     condition     = length(google_artifact_registry_repository_iam_member.python_federated_reader) == 1
