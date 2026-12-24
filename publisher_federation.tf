@@ -23,6 +23,9 @@ locals {
 module "github_image_publisher" {
   source = "./configs/github-image-publisher"
 
+  # The federation module owns the pool, and the pool must exist before a second provider is added to it.
+  depends_on = [module.github-identity-federation]
+
   project_id                    = var.project_id
   workload_identity_pool_id     = var.identity_pool_id
   workload_identity_provider_id = var.github_image_publisher.workload_identity_provider_id

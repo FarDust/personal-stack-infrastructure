@@ -100,8 +100,12 @@ member while retaining the general-provider member; its full speculative plan
 must contain no destroy. Update the repository variable to the dedicated provider
 and require a successful real publication through the trusted reusable workflow.
 Prove that it used the dedicated provider: the workflow's configured provider is the
-dedicated one, and the token exchange in the audit log names it. A publication
-through the general provider also succeeds in phase one and proves nothing.
+dedicated one, and an `ExchangeToken` audit entry has it as `resourceName`. Those
+entries are Data Access logs, which are off by default and which this repository
+does not configure. Before the canary, verify that Admin Read logs are on for the
+IAM and Security Token Service APIs. Logs are not backfilled, so repeat a canary
+that ran before they were on. A publication through the general provider also
+succeeds in phase one and proves nothing.
 Only then may phase two disable `retain_general_provider_access` and remove the
 broad member. A blocked or unverified canary keeps phase two on hold.
 
