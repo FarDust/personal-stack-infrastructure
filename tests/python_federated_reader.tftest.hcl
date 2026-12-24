@@ -123,7 +123,10 @@ run "reject_python_writer_under_different_alias" {
 run "reject_image_writer_under_different_alias" {
   command = plan
   variables {
-    cluster_artifact_registry_writers = { image_publisher = "serviceAccount:example-reader-fa@example-project.iam.gserviceaccount.com" }
+    cluster_artifact_registry_writers = {
+      publisher       = "serviceAccount:example-publisher-fa@example-project.iam.gserviceaccount.com"
+      image_publisher = "serviceAccount:example-reader-fa@example-project.iam.gserviceaccount.com"
+    }
   }
   expect_failures = [google_artifact_registry_repository_iam_member.python_federated_reader]
 }

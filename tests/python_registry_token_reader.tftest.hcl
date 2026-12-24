@@ -209,7 +209,10 @@ run "reject_reader_already_in_reader_map" {
 run "reject_reader_as_image_writer" {
   command = plan
   variables {
-    cluster_artifact_registry_writers = { image_publisher = "serviceAccount:example-token-reader@example-project.iam.gserviceaccount.com" }
+    cluster_artifact_registry_writers = {
+      publisher       = "serviceAccount:example-publisher-fa@example-project.iam.gserviceaccount.com"
+      image_publisher = "serviceAccount:example-token-reader@example-project.iam.gserviceaccount.com"
+    }
   }
   expect_failures = [google_service_account.python_registry_token_reader]
 }
