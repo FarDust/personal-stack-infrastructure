@@ -14,7 +14,7 @@ The first apply created the account and failed on the rest. The Terraform identi
 - The owner of the project creates the managed folder, its one grant and the key upload by hand, with the commands below. The Terraform identity gets no new rights.
 - The node creates its own RSA key pair. Only the certificate leaves the node. The private key is not in Terraform state, in a variable or on another machine.
 - The grant is `roles/storage.objectUser` on the managed folder. That role lists, reads, writes and deletes objects and nested folders, and cannot change access rules.
-- Every node has its own account and its own folder, at least two levels deep, and never a folder inside the folder of another node.
+- Every node has its own account and its own folder, at least two levels deep, and never a folder inside the folder of another node. The owner checks the folder rules; no code enforces them.
 
 ## Commands
 
@@ -25,7 +25,7 @@ umask 077
 openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 730 -subj /CN=node-volume
 ```
 
-As the owner of the project, with a copy of `cert.pem` only:
+As the owner of the project, with a copy of `cert.pem` only. The bucket needs uniform bucket-level access:
 
 ```bash
 gcloud storage managed-folders create gs://BUCKET/SERVICE/DATA/ --project=PROJECT
