@@ -26,8 +26,8 @@ run "unbilled_project_with_message_only_sender" {
     error_message = "Push must not associate a Cloud Billing account."
   }
   assert {
-    condition     = google_project.push.auto_create_network == false
-    error_message = "The notification project must not retain a default Compute network."
+    condition     = google_project.push.auto_create_network == true && !contains(keys(google_project_service.runtime), "compute.googleapis.com")
+    error_message = "Creating the unbilled project must not enable the Compute API, which false would do."
   }
   assert {
     condition     = google_project.push.deletion_policy == "PREVENT" && google_firebase_android_app.push.deletion_policy == "PREVENT"
@@ -60,6 +60,39 @@ run "reject_public_sender" {
     senders = { public = "allUsers" }
   }
   expect_failures = [var.senders]
+}
+
+run "accept_two_component_application" {
+  command = plan
+  module {
+    source = "./configs/mobile-push"
+  }
+  providers = {
+    google      = google
+    google-beta = google-beta
+  }
+  variables {
+    android_package = "example.app"
+  }
+  assert {
+    condition     = nonsensitive(google_firebase_android_app.push.package_name) == "example.app"
+    error_message = "Android accepts application IDs with two components."
+  }
+}
+
+run "reject_single_component_application" {
+  command = plan
+  module {
+    source = "./configs/mobile-push"
+  }
+  providers = {
+    google      = google
+    google-beta = google-beta
+  }
+  variables {
+    android_package = "example"
+  }
+  expect_failures = [var.android_package]
 }
 
 run "reject_wildcard_application" {

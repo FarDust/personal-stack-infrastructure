@@ -23,8 +23,8 @@ variable "android_package" {
   type        = string
   sensitive   = true
   validation {
-    condition     = can(regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*){2,}$", var.android_package))
-    error_message = "Provide an exact Android package with at least three components."
+    condition     = can(regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*){1,}$", var.android_package))
+    error_message = "Provide an exact Android package with at least two components."
   }
 }
 

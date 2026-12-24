@@ -74,20 +74,23 @@ it, because the role is created inside the new project. This ordering is
 not proof that the caller can provision a new unbilled project. Recheck the full
 plan and initial API permissions without adding billing or broad privileges.
 
-Set `auto_create_network = false` explicitly on the new project. This asks the
-provider to remove its default network; it does not prove the network never
-exists during creation. Prefer an already-enforced inherited
-`constraints/compute.skipDefaultNetworkCreation` policy when the approved project
-parent supports it. Before apply, verify the intended project parent, effective
-policy and the provider's required Compute permissions/API behavior. This module
-does not change an organization policy or enable Compute merely to satisfy an
-unchecked assumption. If zero transient default-network creation is required,
-absence of inherited prevention is an explicit deployment blocker. After apply,
-verify no default network or its default firewall rules remain. Keep this
-readback distinct from Terraform accepting the requested boolean.
+Keep `auto_create_network = true` on the new project. The name is misleading: with
+`false`, Google provider 7.46.1 enables `compute.googleapis.com` after it creates
+the project and then deletes the default network
+([source](https://github.com/hashicorp/terraform-provider-google/blob/v7.46.1/google/services/resourcemanager/resource_google_project.go)).
+That enables an API outside the allowlist, and Compute needs a billing account,
+which this project does not have. A failure there leaves a tainted project that
+`prevent_destroy` then blocks from replacement. Google creates the default network
+when the Compute API is enabled, so a project that never enables Compute has none.
+This replaces the earlier decision to set `false`.
+
+If someone enables Compute later, a default network appears. An inherited
+`constraints/compute.skipDefaultNetworkCreation` policy prevents that where the
+project parent supports it; this module does not change organization policy. After
+apply, read back that Compute is not in the enabled API list.
 
 Run formatting, provider validation and `tests/mobile_push.tftest.hcl`; tests
-check no retained default network, no billing account, API allowlist, exact message-only grants, wildcard
+check that Compute stays off, no billing account, API allowlist, exact message-only grants, wildcard
 rejection and public-principal denial. An applied project additionally requires
 readback of billing disabled, enabled API allowlist, exact app package, IAM role
 and a real FCM send and device receipt. Verify delivery independently of

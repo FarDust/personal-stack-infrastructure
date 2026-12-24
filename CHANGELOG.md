@@ -11,6 +11,7 @@ This repository's releases follow Semantic Versioning once tagged.
 - First-party beta provider lock for Firebase resources and GitGuardian plus always-on system Gitleaks pre-commit scanning.
 - Explicit repository version manifest. Source release, reviewed infrastructure plan and live application acceptance remain separate receipts.
 - The new project enables the IAM API before its custom sender role, and an empty Android display name is rejected.
+- Project creation does not enable the Compute API, which needs billing, and Android application IDs with two components are accepted.
 
 ## [Unreleased]
 

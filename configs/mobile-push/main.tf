@@ -1,11 +1,14 @@
 # This isolated project has no billing association or paid product resources.
 # Read docs/adr/mobile_push_project_adr.md in the root for the custody boundary.
 resource "google_project" "push" {
-  provider            = google
-  project_id          = var.project_id
-  name                = var.project_name
-  auto_create_network = false
-  deletion_policy     = "PREVENT"
+  provider        = google
+  project_id      = var.project_id
+  name            = var.project_name
+  deletion_policy = "PREVENT"
+
+  # false would enable the Compute API to delete the default network, and that API needs billing.
+  # With Compute off, no default network exists. docs/adr/mobile_push_project_adr.md
+  auto_create_network = true
 
   lifecycle {
     prevent_destroy = true

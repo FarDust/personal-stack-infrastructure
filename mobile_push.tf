@@ -15,7 +15,7 @@ variable "mobile_push" {
     condition = var.mobile_push == null ? true : (
       can(regex("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", var.mobile_push.project_id)) &&
       can(regex("^[A-Za-z0-9 '!-]{4,30}$", var.mobile_push.project_name)) &&
-      can(regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*){2,}$", var.mobile_push.android_package)) &&
+      can(regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*){1,}$", var.mobile_push.android_package)) &&
       length(var.mobile_push.app_display_name) > 0 &&
       length(var.mobile_push.senders) > 0 &&
       alltrue([for alias, member in var.mobile_push.senders :
