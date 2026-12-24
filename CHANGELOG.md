@@ -6,7 +6,7 @@ This repository's releases follow Semantic Versioning once tagged.
 
 ### Added
 
-- `configs/node-volume-storage`: optional identity per node for its volume plugin, limited to one managed folder; the node creates its own key and Terraform receives only the certificate (backward-compatible MINOR capability; default disabled). ADR `docs/adr/node_volume_identity_adr.md`.
+- `configs/node-volume-storage`: optional service account per node for its volume plugin (default disabled). Its one managed folder, grant and key are created by the owner and not by Terraform, whose identity has no rights for them. ADR `docs/adr/node_volume_identity_adr.md`.
 - `isolated_backup_writers`: optional dedicated backup identities, each limited to one managed folder and its lock prefix (backward-compatible MINOR capability; default disabled). ADR `docs/adr/isolated_backup_writer_adr.md`.
 - `configs/workspace-backup-storage` accepts one to twenty distinct managed workspace backup folders instead of exactly two (twenty is the IAM limit on conditional bindings of one role to one principal); each folder gets the same folder-scoped reader/creator grants and lock-prefix delete binding (backward-compatible MINOR capability).
 - Impersonated Python registry token readers: keyless repository-scoped reader accounts that named service-account minters impersonate for short-lived tokens (backward-compatible MINOR capability; default disabled). ADR `docs/adr/python_registry_token_reader_adr.md`.
