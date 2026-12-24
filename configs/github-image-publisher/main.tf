@@ -32,6 +32,8 @@ resource "google_iam_workload_identity_pool_provider" "github_image_publisher" {
     allowed_audiences = []
     issuer_uri        = "https://token.actions.githubusercontent.com"
   }
+
+  depends_on = [var.pool_dependency]
 }
 
 resource "google_service_account_iam_member" "github_image_publisher" {

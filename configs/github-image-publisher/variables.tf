@@ -84,3 +84,10 @@ variable "trusted_workflow_path" {
     error_message = "Provide one reusable workflow file below .github/workflows with a .yml or .yaml extension."
   }
 }
+
+variable "pool_dependency" {
+  type        = any
+  description = "Any value that is known only after the workload identity pool exists. It orders the provider and is not used otherwise."
+  default     = null
+  sensitive   = true
+}

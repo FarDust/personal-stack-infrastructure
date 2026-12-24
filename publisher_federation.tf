@@ -23,8 +23,9 @@ locals {
 module "github_image_publisher" {
   source = "./configs/github-image-publisher"
 
-  # The federation module owns the pool, and the pool must exist before a second provider is added to it.
-  depends_on = [module.github-identity-federation]
+  # Orders the provider after the pool. A module-level depends_on would also defer the module's project lookup,
+  # so any federation change would plan a replacement of the publisher's IAM member.
+  pool_dependency = module.github-identity-federation.owner_condition
 
   project_id                    = var.project_id
   workload_identity_pool_id     = var.identity_pool_id
