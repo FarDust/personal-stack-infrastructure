@@ -188,6 +188,12 @@ run "reject_multiple_repositories" {
   command = plan
   variables {
     federated_github_users = {
+      publisher = {
+        name                 = "example-publisher-fa"
+        display_name         = "Example Publisher"
+        description          = "publishes images to the private registry"
+        allowed-repositories = ["example-owner/example-publisher"]
+      }
       secrets = {
         name                 = "secrets"
         display_name         = "Existing"
@@ -208,10 +214,13 @@ run "reject_multiple_repositories" {
 run "independent_operator_grants_remain_valid" {
   command = plan
   variables {
-    python_artifact_registry_writers  = { operator = "user:operator@example.com" }
-    python_artifact_registry_readers  = { operator = "user:operator@example.com" }
-    cluster_artifact_registry_writers = { publisher = "serviceAccount:other-publisher@example-project.iam.gserviceaccount.com" }
-    artifact_bucket_writers           = { uploader = "serviceAccount:other-uploader@example-project.iam.gserviceaccount.com" }
+    python_artifact_registry_writers = { operator = "user:operator@example.com" }
+    python_artifact_registry_readers = { operator = "user:operator@example.com" }
+    cluster_artifact_registry_writers = {
+      publisher = "serviceAccount:example-publisher-fa@example-project.iam.gserviceaccount.com"
+      other     = "serviceAccount:other-publisher@example-project.iam.gserviceaccount.com"
+    }
+    artifact_bucket_writers = { uploader = "serviceAccount:other-uploader@example-project.iam.gserviceaccount.com" }
   }
   assert {
     condition     = length(google_artifact_registry_repository_iam_member.python_federated_reader) == 1
