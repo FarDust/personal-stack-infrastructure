@@ -1,0 +1,12 @@
+[
+  "google_iam_workload_identity_pool",
+  "google_iam_workload_identity_pool_provider",
+  "google_project_iam_custom_role",
+  "google_service_account",
+  "google_storage_bucket_iam_member",
+  "google_storage_managed_folder",
+  "google_storage_managed_folder_iam_member",
+  "google_artifact_registry_repository_iam_member",
+  "google_firebase_project",
+  "google_firebase_android_app"
+]
