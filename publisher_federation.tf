@@ -9,6 +9,15 @@ locals {
     endswith(local.github_image_publisher_user.name, "-fa") ? local.github_image_publisher_user.name : "${local.github_image_publisher_user.name}-federated-user"
   )
   github_image_publisher_principal = local.github_image_publisher_account_id == null ? null : "serviceAccount:${local.github_image_publisher_account_id}@${var.project_id}.iam.gserviceaccount.com"
+
+  # Taking the publisher's member from the account resource makes Terraform create the account before its grant.
+  cluster_artifact_registry_writers = {
+    for alias, member in var.cluster_artifact_registry_writers : alias => (
+      member == local.github_image_publisher_principal
+      ? "serviceAccount:${module.github-identity-federation.federated-github-users[var.github_image_publisher.federated_user_key].federated-user.email}"
+      : member
+    )
+  }
 }
 
 module "github_image_publisher" {

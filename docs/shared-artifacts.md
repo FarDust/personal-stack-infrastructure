@@ -62,9 +62,10 @@ dedicated provider; set it to `false` only in a later reviewed change after the
 real publication canary succeeds.
 
 The dedicated provider admits only a `push` from the configured immutable
-repository when `.github/workflows/image.yml` runs at the caller's exact ref and
-the authenticated reusable job comes from `.github/workflows/publish-image.yml`
-at `refs/heads/main`. The ref must be `refs/heads/main` or a stable
+repository when the configured `workflow_path` runs at the caller's exact ref and
+the authenticated reusable job comes from the configured `trusted_workflow_path`
+at `refs/heads/main` (for example `.github/workflows/image.yml` and
+`.github/workflows/publish-image.yml`). The ref must be `refs/heads/main` or a stable
 `vMAJOR.MINOR.PATCH` tag with no leading zeros, prerelease suffix, or build
 metadata. Its repository-specific `attribute.trust_profile` mapping is absent
 from the general provider, so only the dedicated provider can satisfy the new
@@ -79,9 +80,12 @@ Terraform Cloud variable, as `serviceAccount:<federated account email>`; this
 yields one repository-level `roles/artifactregistry.writer` member on
 the private image repository and nothing at project or organization level. Leave
 `cluster_artifact_registry_readers` alone: pulling is a separate identity and a
-separate change. The account email does not exist until the federated user is
-applied, so deliver this in two reviewed applies: first the federated user, then
-the writer variable. Never create a service-account key.
+separate change. For a new publisher, set the federated user and its writer entry in
+the same reviewed apply; a plan without the entry is refused. The email is
+predictable: `<account id>@<project id>.iam.gserviceaccount.com`, where the account
+ID is the federated user's `name`, plus `-federated-user` when the name does not
+end in `-fa`. Terraform creates the account before the grant. If IAM does not see
+the new account yet, run a new plan and apply. Never create a service-account key.
 
 Image-publisher consumers read the private values from the sensitive root outputs
 `github_image_publisher_workload_identity_provider` and
@@ -95,6 +99,9 @@ The cutover is two reviewed phases. Phase one creates the dedicated provider and
 member while retaining the general-provider member; its full speculative plan
 must contain no destroy. Update the repository variable to the dedicated provider
 and require a successful real publication through the trusted reusable workflow.
+Prove that it used the dedicated provider: the workflow's configured provider is the
+dedicated one, and the token exchange in the audit log names it. A publication
+through the general provider also succeeds in phase one and proves nothing.
 Only then may phase two disable `retain_general_provider_access` and remove the
 broad member. A blocked or unverified canary keeps phase two on hold.
 

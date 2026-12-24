@@ -16,9 +16,10 @@ same pool whose admission condition requires all of the following:
 
 - the exact immutable GitHub repository ID and matching `owner/repository` name;
 - the `push` event;
-- `.github/workflows/image.yml` running at the caller's exact ref;
-- `.github/workflows/publish-image.yml` running as the reusable job workflow at
-  `refs/heads/main`;
+- the configured `workflow_path` running at the caller's exact ref (for example
+  `.github/workflows/image.yml`);
+- the configured `trusted_workflow_path` running as the reusable job workflow at
+  `refs/heads/main` (for example `.github/workflows/publish-image.yml`);
 - either `refs/heads/main` or an exact stable `vMAJOR.MINOR.PATCH` tag.
 
 The provider maps the repository-specific `attribute.trust_profile` value
@@ -32,7 +33,8 @@ phase two removes that legacy member.
 The public root input identifies the intended publisher account and repository.
 Root composition verifies that this account has exactly that one repository,
 has the repository-level Artifact Registry writer grant, and uses a provider ID
-distinct from the general provider.
+distinct from the general provider. It passes the account's own email to the writer
+grant, so one apply can create a new account and then its grant.
 During phase one, `retain_general_provider_access = true` keeps the existing
 general-provider member while the dedicated provider and member are added. Only
 after a real publication canary succeeds through the dedicated provider may a
