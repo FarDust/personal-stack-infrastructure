@@ -14,7 +14,7 @@ The first apply created the account and failed on the rest. The Terraform identi
 - The owner of the project creates the managed folder, its one grant and the key upload by hand, with the commands below. The Terraform identity gets no new rights.
 - The node creates its own RSA key pair. Only the certificate leaves the node. The private key is not in Terraform state, in a variable or on another machine.
 - The grant is `roles/storage.objectUser` on the managed folder. That role lists, reads, writes and deletes objects and nested folders, and cannot change access rules.
-- Every node has its own account and its own folder, at least two levels deep, and never a folder inside the folder of another node. The owner checks the folder rules; no code enforces them.
+- Every node has its own account and its own folder, at least two levels deep, and never a folder inside the folder of another node. The folder holds only data of services that may run on that node, and is never in the artifact, panel backup or asset buckets. The owner checks these rules before the grant; no code enforces them.
 
 ## Commands
 
