@@ -51,6 +51,7 @@ module "workspace_backup_storage" {
   artifact_bucket_name          = var.artifact_bucket_name
   workspace_backup_folder_paths = var.workspace_backup_folder_paths
   writer_service_account_id     = var.workspace_backup_writer_service_account_id
+  isolated_backup_writers       = var.isolated_backup_writers
 }
 
 module "panel_backup_storage" {
