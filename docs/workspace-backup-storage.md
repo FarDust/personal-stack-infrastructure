@@ -10,6 +10,7 @@
 - The writer receives `roles/storage.objectViewer` and `roles/storage.objectCreator` on each managed folder.
 - A project custom role grants only `storage.objects.delete`; conditional project bindings restrict it to each folder's `locks/` prefix.
 - The module never creates a service-account key. Key custody and runner configuration remain external to Terraform state.
+- `isolated_backup_writers` adds a separate identity limited to one folder, for hosts that must not reach the other backups. See [ADR: isolated backup writers](adr/isolated_backup_writer_adr.md).
 
 ## Operating Gates
 

@@ -131,6 +131,51 @@ variable "workspace_backup_writer_service_account_id" {
   }
 }
 
+variable "isolated_backup_writers" {
+  type = map(object({
+    service_account_id = string
+    folder_path        = string
+  }))
+  description = "Sensitive aliases mapped to one dedicated writer identity and the single managed backup folder it may use, supplied by Terraform Cloud."
+  default     = {}
+  sensitive   = true
+  nullable    = false
+
+  validation {
+    condition = (
+      alltrue([for alias in keys(var.isolated_backup_writers) : can(regex("^[a-z][a-z0-9_-]{0,39}$", alias))]) &&
+      alltrue([for writer in values(var.isolated_backup_writers) : can(regex("^backups/workspaces/[a-z0-9][a-z0-9-]*/$", writer.folder_path))]) &&
+      alltrue([for writer in values(var.isolated_backup_writers) : can(regex("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", writer.service_account_id))])
+    )
+    error_message = "Each isolated writer needs an alias of at most 40 lowercase characters, a lowercase path under backups/workspaces/ with a trailing slash and a valid 6-30 character service-account ID."
+  }
+
+  validation {
+    condition = (
+      length(distinct([for writer in values(var.isolated_backup_writers) : writer.folder_path])) == length(var.isolated_backup_writers) &&
+      length(distinct([for writer in values(var.isolated_backup_writers) : writer.service_account_id])) == length(var.isolated_backup_writers) &&
+      length(setintersection([for writer in values(var.isolated_backup_writers) : writer.folder_path], values(var.workspace_backup_folder_paths))) == 0 &&
+      !contains([for writer in values(var.isolated_backup_writers) : writer.service_account_id], var.workspace_backup_writer_service_account_id)
+    )
+    error_message = "Isolated writers must not share a folder or an identity with each other or with the workspace backup writer."
+  }
+
+  validation {
+    condition     = length(var.isolated_backup_writers) == 0 || length(var.workspace_backup_folder_paths) > 0
+    error_message = "Isolated writers reuse the lock-deleter role, which exists only when workspace backup folders are configured."
+  }
+
+  validation {
+    condition = alltrue([
+      for writer in values(var.isolated_backup_writers) : !startswith(writer.service_account_id, "asset-") && !contains(concat(
+        ["panel-backup-writer", var.loki_service_account_id, var.wallet_signer_service_account_id],
+        [for reader in values(var.python_registry_token_readers) : reader.account_id],
+      ), writer.service_account_id)
+    ])
+    error_message = "An isolated writer must not reuse the account ID of another identity in this configuration."
+  }
+}
+
 variable "cluster_artifact_registry_location" {
   type        = string
   description = "Artifact Registry location for private cluster Docker images, supplied by Terraform Cloud."
