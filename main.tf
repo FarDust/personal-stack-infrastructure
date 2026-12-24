@@ -113,3 +113,9 @@ module "asset_connector" {
   overseer_public_key = var.asset_connector_overseer_public_key
   overseer_source_ip  = var.asset_connector_overseer_source_ip
 }
+
+module "node_volume_storage" {
+  source                 = "./configs/node-volume-storage"
+  project_id             = var.project_id
+  node_volume_identities = var.node_volume_identities
+}

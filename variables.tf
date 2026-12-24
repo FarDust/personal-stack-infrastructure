@@ -456,3 +456,23 @@ variable "asset_connector_overseer_source_ip" {
   default     = null
   sensitive   = true
 }
+
+variable "node_volume_identities" {
+  type = map(object({
+    service_account_id  = string
+    bucket_name         = string
+    folder_path         = string
+    public_certificates = map(string)
+  }))
+  description = "Aliases mapped to one node identity, the single managed folder it may use, and the certificates of the keys that the node created. Supplied by Terraform Cloud; rules in configs/node-volume-storage."
+  default     = {}
+  sensitive   = true
+  nullable    = false
+
+  validation {
+    condition = alltrue([for item in values(var.node_volume_identities) :
+      !contains([var.artifact_bucket_name, var.panel_backup_bucket_name, var.asset_connector_bucket_name], item.bucket_name)
+    ])
+    error_message = "Node volumes cannot use the artifact, panel backup or asset buckets."
+  }
+}
